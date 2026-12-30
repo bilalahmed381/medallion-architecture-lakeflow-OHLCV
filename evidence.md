@@ -1,4 +1,4 @@
-# Spark Homework 1: Pipeline Run Evidence & Verification (`evidence.md`)
+# Pipeline Run Evidence & Verification
 
 ## 1. Setup, Launch Instructions, and Run Parameters
 

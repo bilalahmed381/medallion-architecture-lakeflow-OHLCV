@@ -1,4 +1,4 @@
-# Medallion Lake Flow (`lake-flow.md`)
+# Medallion Lake Flow
 
 This document illustrates how `00_run_pipeline.py` orchestrates the Bronze → Silver → Gold Medallion pipeline for `stock_hw1` (`AAPL`, `MSFT`, `NVDA`, `2025-06-01` to `2026-12-29`), including replay mode and the isolated inline Spark checks used for unexercised edge cases.
 
