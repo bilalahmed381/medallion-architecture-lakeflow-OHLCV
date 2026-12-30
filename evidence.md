@@ -4,23 +4,23 @@
 
 ### Setup & Launch Instructions
 1. Ensure all pipeline files reside in the same Databricks Workspace / Git folder:
-   - `00_run_pipeline.py` — Single runnable pipeline driver notebook (`dbutils.notebook.run` orchestration)
-   - `01_bronze.py` — Bronze Yahoo Finance snapshot ingestion notebook (`yfinance==1.9.0` configured in Environment dependencies)
-   - `02_silver.py` — Silver validation, quarantine routing, `zero_volume` warning counter, and Delta `MERGE` notebook
-   - `03_gold.py` — Gold monthly OHLCV rollup and daily 50/200 SMA crossover signals notebook
-   - `04_verify_and_checks.py` — Rerunnable verification queries, replay comparison, and inline Spark checks (auto-detects latest `batch_id` from Bronze or accepts an explicit `batch_id` widget)
-   - `fetch_yahoo.py` — Local helper module imported by `01_bronze.py`
-2. Attach **Serverless** compute to `00_run_pipeline.py` and click **Run all**:
-   - Leave `replay_batch_id` empty (`""`) for a full live run (`01_bronze.py` → `02_silver.py` → `03_gold.py`).
-   - Provide an existing `batch_id` in `replay_batch_id` to replay `02_silver.py` and `03_gold.py` directly from `stock_hw1_bronze` without refetching from Yahoo Finance.
-3. Failure propagation: `00_run_pipeline.py` runs stages sequentially via `dbutils.notebook.run(...)`. Any uncaught exception in an upstream notebook fails the driver immediately so downstream stages do not execute.
+   - `00_run_pipeline.ipynb` — Single runnable pipeline driver notebook (`dbutils.notebook.run` orchestration)
+   - `01_bronze.ipynb` — Bronze Yahoo Finance snapshot ingestion notebook (`yfinance==1.9.0` configured in Environment dependencies)
+   - `02_silver.ipynb` — Silver validation, quarantine routing, `zero_volume` warning counter, and Delta `MERGE` notebook
+   - `03_gold.ipynb` — Gold monthly OHLCV rollup and daily 50/200 SMA crossover signals notebook
+   - `04_verify_and_checks.ipynb` — Rerunnable verification queries, replay comparison, and inline Spark checks (auto-detects latest `batch_id` from Bronze or accepts an explicit `batch_id` widget)
+   - `fetch_yahoo.ipynb` — Local helper module imported by `01_bronze.ipynb`
+2. Attach **Serverless** compute to `00_run_pipeline.ipynb` and click **Run all**:
+   - Leave `replay_batch_id` empty (`""`) for a full live run (`01_bronze.ipynb` → `02_silver.ipynb` → `03_gold.ipynb`).
+   - Provide an existing `batch_id` in `replay_batch_id` to replay `02_silver.ipynb` and `03_gold.ipynb` directly from `stock_hw1_bronze` without refetching from Yahoo Finance.
+3. Failure propagation: `00_run_pipeline.ipynb` runs stages sequentially via `dbutils.notebook.run(...)`. Any uncaught exception in an upstream notebook fails the driver immediately so downstream stages do not execute.
 ### Known Limitations & Replay Notes
-- **Replay mode ignores fetch widgets:** When `replay_batch_id` is set in `00_run_pipeline.py`, `01_bronze.py` is skipped, so `symbols`, `start`, and `end` are not used for fetching—passing hardcoded values in `04_verify_and_checks.py` is mainly a readability/consistency caveat rather than a functional bug.
-- **Re-running against a different batch range:** If a grader replays a `batch_id` captured from another date window (for example, `2024-01-01` to `2024-12-31`), the hardcoded `start`/`end` arguments in `04_verify_and_checks.py` will not match that batch's metadata unless updated to read from widgets or the Bronze snapshot row.
+- **Replay mode ignores fetch widgets:** When `replay_batch_id` is set in `00_run_pipeline.ipynb`, `01_bronze.ipynb` is skipped, so `symbols`, `start`, and `end` are not used for fetching—passing hardcoded values in `04_verify_and_checks.ipynb` is mainly a readability/consistency caveat rather than a functional bug.
+- **Re-running against a different batch range:** If a grader replays a `batch_id` captured from another date window (for example, `2024-01-01` to `2024-12-31`), the hardcoded `start`/`end` arguments in `04_verify_and_checks.ipynb` will not match that batch's metadata unless updated to read from widgets or the Bronze snapshot row.
 ### Recorded Live Run Settings
 | Parameter | Value |
 | :--- | :--- |
-| **Entry Point** | `00_run_pipeline.py` |
+| **Entry Point** | `00_run_pipeline.ipynb` |
 | **Catalog** | `workspace` |
 | **Schema** | `default` |
 | **Prefix** | `stock_hw1` |
@@ -49,7 +49,7 @@ Pipeline finished successfully for prefix='stock_hw1', batch_id='34969aadbb6bf1e
 
 ## 2. Bronze Snapshot & Automatic Batch Handoff Verification
 
-Querying `workspace.default.stock_hw1_bronze` confirms 3 raw JSON snapshot rows (1 per ticker) stored under `batch_id = 34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127`. `01_bronze.py` returned this `batch_id` via `dbutils.notebook.exit(batch_id)` and `00_run_pipeline.py` passed it directly to `02_silver.py`:
+Querying `workspace.default.stock_hw1_bronze` confirms 3 raw JSON snapshot rows (1 per ticker) stored under `batch_id = 34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127`. `01_bronze.ipynb` returned this `batch_id` via `dbutils.notebook.exit(batch_id)` and `00_run_pipeline.ipynb` passed it directly to `02_silver.ipynb`:
 
 | `batch_id` | `source` | `symbol` | `bar_interval` | `requested_from` | `requested_to_exclusive` | `fetched_at` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -84,7 +84,7 @@ Total accepted rows in `stock_hw1_silver`: **1,188 daily bars** (**396** accepte
 ## 4. Quarantine Counts by Reason and Zero-Volume Warning Count
 
 - **Quarantine table (`workspace.default.stock_hw1_quarantine`) for batch `34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127`:** **0 rejected rows** (`No rows returned` across all rejection reasons).
-- **Zero-volume warning count reported by `02_silver.py`:** **`zero_volume_warnings = 0`** (reported explicitly even when zero).
+- **Zero-volume warning count reported by `02_silver.ipynb`:** **`zero_volume_warnings = 0`** (reported explicitly even when zero).
 
 ---
 
@@ -152,7 +152,7 @@ Both `observed_sessions` (`20`) and `total_volume` (`1,100,409,300`) match ident
 
 ## 7. Replay Verification (Same `batch_id` Without Refetching Yahoo Finance)
 
-Invoking `00_run_pipeline.py` with `replay_batch_id = "34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127"` bypassed `01_bronze.py` (no external Yahoo Finance request), re-executed `02_silver.py` (`MERGE INTO` Silver + `REPLACE WHERE batch_id = ...` Quarantine), and rebuilt both Gold tables via `03_gold.py`:
+Invoking `00_run_pipeline.ipynb` with `replay_batch_id = "34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127"` bypassed `01_bronze.ipynb` (no external Yahoo Finance request), re-executed `02_silver.ipynb` (`MERGE INTO` Silver + `REPLACE WHERE batch_id = ...` Quarantine), and rebuilt both Gold tables via `03_gold.ipynb`:
 
 ```text
 Before counts: {'bronze_batch_rows': 3, 'silver_rows': 1188, 'quarantine_batch_rows': 0, 'gold_monthly_rows': 57, 'gold_crossover_rows': 2}
