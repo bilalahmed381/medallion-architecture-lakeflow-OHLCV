@@ -1,6 +1,6 @@
 # Pipeline Run Evidence & Verification
 
-## Setup, Launch Instructions, and Run Parameters
+## 1. Setup, Launch Instructions, and Run Parameters
 
 ### Setup & Launch Instructions
 1. Ensure all pipeline files reside in the same Databricks Workspace / Git folder:
@@ -44,3 +44,8 @@ Running Stage 3: 03_gold...
 Stage 3 complete: monthly_rows=57, crossover_events=2
 Pipeline finished successfully for prefix='stock_hw1', batch_id='34969aadbb6bf1e4211ce09c7777136b69699ad8e44b922cd8618caa4cd75127'.
 ```
+## 2. Medallion Lake Flow Diagram
+
+This document illustrates how `00_run_pipeline.py` orchestrates the Bronze → Silver → Gold Medallion pipeline for `stock_hw1` (`AAPL`, `MSFT`, `NVDA`, `2025-06-01` to `2026-12-29`), including replay mode and the isolated inline Spark checks used for unexercised edge cases.
+
+![Medallion Lake Flow](lake-flow.png)
