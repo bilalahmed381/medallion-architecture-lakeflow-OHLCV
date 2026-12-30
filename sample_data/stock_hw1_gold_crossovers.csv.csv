@@ -1,0 +1,3 @@
+source,symbol,bar_interval,bar_date,sma_50,sma_200,signal_type
+yahoo,MSFT,1d,2026-08-31,433.2103985595703,431.1686993408203,golden_cross
+yahoo,NVDA,1d,2026-11-27,202.27740173339845,202.67630027770997,death_cross
